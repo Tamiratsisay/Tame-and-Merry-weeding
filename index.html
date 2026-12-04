@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#ff1e56" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tame & Meri Wedding" />
+  <title>Tame &amp; Meri Wedding</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Noto Sans Ethiopic', 'Playfair Display', system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #120814;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    #bgPhotoLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform-origin: center center;
+      animation: photoBreath 14s ease-in-out infinite;
+      transition: opacity 0.4s ease;
+    }
+
+    @keyframes photoBreath {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.05) translateY(-6px); }
+    }
+
+    #bgOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 6, 18, 0.14) 0%,
+        rgba(12, 6, 18, 0.05) 45%,
+        rgba(12, 6, 18, 0.22) 100%
+      );
+    }
+
+    #floatingLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-item {
+      position: absolute;
+      bottom: -40px;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.92;
+      }
+      50% {
+        transform: translateY(-50vh) translateX(14px) rotate(12deg) scale(1.05);
+        opacity: 0.92;
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translateY(-108vh) translateX(-12px) rotate(-10deg) scale(0.95);
+        opacity: 0;
+      }
+    }
+
+    #appShell {
+      position: relative;
+      z-index: 5;
+      min-height: 100vh;
+    }
+
+    .wedding-title {
+      font-family: 'Playfair Display', 'Noto Sans Ethiopic', serif;
+      font-weight: 900;
+      background: linear-gradient(90deg, #ff1e56, #ff007f, #ffd700, #ff4d4d, #ff1e56);
+      background-size: 260% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-stroke: 0.8px rgba(255, 255, 255, 0.75);
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.88)) drop-shadow(0 0 18px rgba(255, 30, 86, 0.55));
+      animation: titleFlow 5s linear infinite;
+    }
+
+    @keyframes titleFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 260% center; }
+    }
+
+    .sheer-box {
+      background: rgba(16, 9, 24, 0.24);
+      backdrop-filter: blur(2.5px);
+      -webkit-backdrop-filter: blur(2.5px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .sheer-btn {
+      background: rgba(20, 10, 30, 0.32);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sheer-btn:hover {
+      background: rgba(255, 30, 86, 0.36);
+      border-color: rgba(255, 215, 0, 0.7);
+      transform: translateY(-2px);
+    }
+
+    .sheer-btn:active {
+      transform: scale(0.97);
+    }
+
+    .text-crisp {
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92), 0 0 3px rgba(0, 0, 0, 0.95);
+    }
+
+    .cd-glow {
+      animation: cdPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes cdPulse {
+      0%, 100% { border-color: rgba(255, 215, 0, 0.45); }
+      50% { border-color: rgba(255, 46, 126, 0.85); }
+    }
+  </style>
+</head>
+<body>
+  <div id="bgPhotoLayer"></div>
+  <div id="bgOverlay"></div>
+  <div id="floatingLayer"></div>
+
+  <div id="appShell" class="max-w-xl mx-auto px-4 py-6 flex flex-col min-h-screen justify-between">
+    <!-- Subtle Cloud Sync Indicator -->
+    <div class="flex justify-end mb-2">
+      <span id="cloudStatusBadge" class="sheer-box px-3 py-1 rounded-full text-[11px] font-bold text-emerald-300 text-crisp">
+        🟢 በቀጥታ ተገናኝቷል
+      </span>
+    </div>
+
+    <main id="mainContent" class="flex-1 flex flex-col justify-center">
+      <!-- Views rendered dynamically -->
+    </main>
+
+    <!-- Contact Us Footer -->
+    <footer class="mt-8 pt-4 text-center">
+      <button
+        type="button"
+        onclick="toggleContactCard()"
+        class="sheer-btn px-5 py-2.5 rounded-full text-sm font-bold text-white text-crisp inline-flex items-center gap-2"
+      >
+        <span>📞</span>
+        <span>Contact Us</span>
+      </button>
+
+      <div id="contactCard" class="hidden mt-3 sheer-box rounded-2xl p-4 text-left space-y-2 text-sm text-crisp">
+        <div class="flex items-center justify-between border-b border-white/20 pb-2">
+          <span class="font-bold text-amber-300">የአፕ ዴቨሎፐር መረጃ (Developer Info)</span>
+          <button type="button" onclick="toggleContactCard()" class="text-white/80 hover:text-white px-2">✕</button>
+        </div>
+        <p><span class="text-white/75">ስም (Name):</span> <strong id="devNameDisplay">Tamirat Sisay</strong></p>
+        <p>
+          <span class="text-white/75">ኢሜይል (Email):</span>
+          <a id="devEmailLink" href="mailto:tamiratsisay@example.com" class="underline text-rose-300 font-semibold">tamiratsisay@example.com</a>
+        </p>
+        <p>
+          <span class="text-white/75">ስልክ ቁጥር (Phone):</span>
+          <a id="devPhoneLink" href="tel:+251900000000" class="underline text-emerald-300 font-semibold">+251 900 000 000</a>
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PIN Modal -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="sheer-box w-full max-w-xs rounded-3xl p-6 text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-rose-300 text-crisp">🔒 የሙሽሮች መግቢያ</span>
+        <button type="button" onclick="closePinModal()" class="text-white/80 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <p class="text-base font-bold text-white text-crisp">ባለ 6-አሃዝ PIN ያስገቡ</p>
+
+      <div id="pinDots" class="flex justify-center gap-3 py-1">
+        <span class="w-3.5 h-3.5 rounded-full border border-white/70 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-white/70 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-white/70 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-white/70 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-white/70 bg-transparent transition"></span>
+        <span class="w-3.5 h-3.5 rounded-full border border-white/70 bg-transparent transition"></span>
+      </div>
+
+      <p id="pinError" class="text-xs font-bold text-rose-400 min-h-[1rem] text-crisp"></p>
+
+      <div class="grid grid-cols-3 gap-2.5 pt-1">
+        <button type="button" onclick="pressPin('1')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">1</button>
+        <button type="button" onclick="pressPin('2')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">2</button>
+        <button type="button" onclick="pressPin('3')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">3</button>
+        <button type="button" onclick="pressPin('4')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">4</button>
+        <button type="button" onclick="pressPin('5')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">5</button>
+        <button type="button" onclick="pressPin('6')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">6</button>
+        <button type="button" onclick="pressPin('7')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">7</button>
+        <button type="button" onclick="pressPin('8')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">8</button>
+        <button type="button" onclick="pressPin('9')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">9</button>
+        <button type="button" onclick="clearPin()" class="sheer-btn py-3 rounded-2xl text-xs font-bold text-amber-300 text-crisp">አጽዳ</button>
+        <button type="button" onclick="pressPin('0')" class="sheer-btn py-3 rounded-2xl text-xl font-bold text-crisp">0</button>
+        <button type="button" onclick="backspacePin()" class="sheer-btn py-3 rounded-2xl text-lg font-bold text-crisp">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alarm Banner -->
+  <div id="alarmBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden w-[92%] max-w-md sheer-box border-amber-400 rounded-2xl p-4 space-y-2">
+    <div class="flex items-center justify-between">
+      <span class="font-black text-amber-300 text-crisp">⏰ የሰዓት ማስታወሻ (Alarm)</span>
+      <button type="button" onclick="dismissAlarm()" class="bg-rose-600/80 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1 rounded-full">አቁም</button>
+    </div>
+    <p id="alarmText" class="text-sm font-bold text-white text-crisp"></p>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tame_meri_wedding_cloud_v1';
+    const CLOUD_URLS = [
+      'https://tame-and-merry-weeding-default-rtdb.firebaseio.com/weddingData.json',
+      'https://tame-and-merry-weeding-default-rtdb.europe-west1.firebasedatabase.app/weddingData.json',
+      'https://tame-and-merry-weeding-default-rtdb.asia-southeast1.firebasedatabase.app/weddingData.json'
+    ];
+    let activeCloudUrl = CLOUD_URLS[0];
+
+    const DEFAULT_STATE = {
+      couplePhoto: '',
+      pin: '123456',
+      targetTimestamp: new Date('2027-02-14T08:00:00+03:00').getTime(),
+      developer: {
+        name: 'Tamirat Sisay',
+        email: 'tamiratsisay@example.com',
+        phone: '+251 900 000 000'
+      },
+      groomsmen: [
+        { id: 'gm1', name: 'ሚንዜ 1', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'gm2', name: 'ሚንዜ 2', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'gm3', name: 'ሚንዜ 3', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'gm4', name: 'ሚንዜ 4', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'gm5', name: 'ሚንዜ 5', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'gm6', name: 'ሚንዜ 6', photo: '', adminNote: '', alarmTime: '' }
+      ],
+      bridesmaids: [
+        { id: 'bm1', name: 'ሚንዜ 1', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'bm2', name: 'ሚንዜ 2', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'bm3', name: 'ሚንዜ 3', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'bm4', name: 'ሚንዜ 4', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'bm5', name: 'ሚንዜ 5', photo: '', adminNote: '', alarmTime: '' },
+        { id: 'bm6', name: 'ሚንዜ 6', photo: '', adminNote: '', alarmTime: '' }
+      ],
+      coupleTasks: [],
+      incomingMessages: [],
+      triggeredAlarms: []
+    };
+
+    function normalizeState(rawObj) {
+      const parsed = rawObj || {};
+      return {
+        ...structuredClone(DEFAULT_STATE),
+        ...parsed,
+        developer: { ...DEFAULT_STATE.developer, ...(parsed.developer || {}) },
+        groomsmen: Array.isArray(parsed.groomsmen) && parsed.groomsmen.length === 6 ? parsed.groomsmen : structuredClone(DEFAULT_STATE.groomsmen),
+        bridesmaids: Array.isArray(parsed.bridesmaids) && parsed.bridesmaids.length === 6 ? parsed.bridesmaids : structuredClone(DEFAULT_STATE.bridesmaids),
+        coupleTasks: Array.isArray(parsed.coupleTasks) ? parsed.coupleTasks : [],
+        incomingMessages: Array.isArray(parsed.incomingMessages) ? parsed.incomingMessages : [],
+        triggeredAlarms: Array.isArray(parsed.triggeredAlarms) ? parsed.triggeredAlarms : []
+      };
+    }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return normalizeState(JSON.parse(raw));
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function setCloudBadge(text, isOk = true) {
+      const badge = document.getElementById('cloudStatusBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = `sheer-box px-3 py-1 rounded-full text-[11px] font-bold text-crisp ${isOk ? 'text-emerald-300' : 'text-amber-300'}`;
+    }
+
+    async function syncFromCloud(silent = true) {
+      for (const url of CLOUD_URLS) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (res.ok) {
+            activeCloudUrl = url;
+            const data = await res.json();
+            if (data && typeof data === 'object') {
+              const incomingJson = JSON.stringify(normalizeState(data));
+              const currentJson = JSON.stringify(state);
+              if (incomingJson !== currentJson) {
+                state = JSON.parse(incomingJson);
+                localStorage.setItem(STORAGE_KEY, incomingJson);
+                const activeTag = document.activeElement && document.activeElement.tagName;
+                if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA') {
+                  render();
+                }
+              }
+            }
+            setCloudBadge('🟢 በቀጥታ ተገናኝቷል', true);
+            return true;
+          }
+        } catch (err) {}
+      }
+      if (!silent) {
+        setCloudBadge('🟡 ኢንተርኔት በመጠበቅ ላይ...', false);
+      }
+      return false;
+    }
+
+    async function saveState() {
+      const serialized = JSON.stringify(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      } catch (e) {}
+
+      setCloudBadge('🔄 በመላክ ላይ...', true);
+      const urlsToTry = [activeCloudUrl, ...CLOUD_URLS.filter((u) => u !== activeCloudUrl)];
+      for (const url of urlsToTry) {
+        try {
+          const res = await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: serialized
+          });
+          if (res.ok) {
+            activeCloudUrl = url;
+            setCloudBadge('🟢 በቀጥታ ተልኳል', true);
+            return true;
+          }
+        } catch (err) {}
+      }
+      setCloudBadge('🟡 ኢንተርኔት የለም (በስልኩ ተቀምጧል)', false);
+      return false;
+    }
+
+    function compressImageFile(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          const img = new Image();
+          img.onload = function () {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = function () {
+            resolve(e.target.result);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    let state = loadLocalState();
+    let currentView = 'home';
+    let selectedGender = 'groomsmen';
+    let selectedMemberId = null;
+    let coupleTab = 'tasks';
+    let coupleMemberGender = 'groomsmen';
+    let enteredPin = '';
+    let isCoupleUnlocked = false;
+    let audioCtx = null;
+
+    function initFloatingDecor() {
+      const layer = document.getElementById('floatingLayer');
+      if (!layer) return;
+      const symbols = ['❤️', '💖', '💗', '💕', '🌹', '🌺', '🌸', '🌷', '✨', '💛'];
+      layer.innerHTML = '';
+      for (let i = 0; i < 22; i++) {
+        const span = document.createElement('span');
+        span.className = 'float-item';
+        span.textContent = symbols[i % symbols.length];
+        span.style.left = `${(i * 4.7) % 96}%`;
+        span.style.fontSize = `${16 + (i % 4) * 5}px`;
+        span.style.animationDuration = `${8 + (i % 6) * 2.2}s`;
+        span.style.animationDelay = `${-(i * 1.3)}s`;
+        layer.appendChild(span);
+      }
+    }
+
+    function applyBackgroundAndFooter() {
+      const bgLayer = document.getElementById('bgPhotoLayer');
+      if (bgLayer) {
+        if (state.couplePhoto) {
+          bgLayer.style.backgroundImage = `url("${state.couplePhoto}")`;
+          bgLayer.style.opacity = '1';
+        } else {
+          bgLayer.style.backgroundImage = 'radial-gradient(circle at 25% 20%, rgba(255,30,86,0.32), transparent 55%), radial-gradient(circle at 80% 75%, rgba(255,215,0,0.22), transparent 55%), linear-gradient(160deg, #1b0b22 0%, #2b0f2c 55%, #140819 100%)';
+          bgLayer.style.opacity = '1';
+        }
+      }
+
+      document.getElementById('devNameDisplay').textContent = state.developer.name || 'Tamirat Sisay';
+      const email = state.developer.email || 'tamiratsisay@example.com';
+      const phone = state.developer.phone || '+251 900 000 000';
+      const emailEl = document.getElementById('devEmailLink');
+      const phoneEl = document.getElementById('devPhoneLink');
+      emailEl.textContent = email;
+      emailEl.href = `mailto:${email}`;
+      phoneEl.textContent = phone;
+      phoneEl.href = `tel:${phone.replace(/\s+/g, '')}`;
+    }
+
+    function toggleContactCard() {
+      document.getElementById('contactCard').classList.toggle('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      applyBackgroundAndFooter();
+      const main = document.getElementById('mainContent');
+      if (currentView === 'home') {
+        main.innerHTML = renderHomeView();
+      } else if (currentView === 'minze_group') {
+        main.innerHTML = renderMinzeGroupView();
+      } else if (currentView === 'minze_personal') {
+        main.innerHTML = renderMinzePersonalView();
+      } else if (currentView === 'couple_dashboard') {
+        main.innerHTML = renderCoupleDashboardView();
+      }
+      updateCountdown();
+    }
+
+    function renderHomeView() {
+      return `
+        <div class="text-center space-y-6 py-4">
+          <div class="space-y-2">
+            <h1 class="wedding-title text-4xl sm:text-5xl leading-tight tracking-wide">
+              Tame &amp; Meri Wedding
+            </h1>
+            <p class="text-sm font-bold text-amber-200 text-crisp">
+              የካቲት 7 ቀን 2019 ዓ.ም. • Feb 14, 2027
+            </p>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2.5 max-w-md mx-auto">
+            <div class="sheer-box cd-glow rounded-2xl p-3">
+              <div id="cdDays" class="text-2xl sm:text-3xl font-black text-white text-crisp">00</div>
+              <div class="text-[11px] font-bold text-amber-200 text-crisp">ቀናት</div>
+            </div>
+            <div class="sheer-box cd-glow rounded-2xl p-3">
+              <div id="cdHours" class="text-2xl sm:text-3xl font-black text-white text-crisp">00</div>
+              <div class="text-[11px] font-bold text-rose-200 text-crisp">ሰዓታት</div>
+            </div>
+            <div class="sheer-box cd-glow rounded-2xl p-3">
+              <div id="cdMins" class="text-2xl sm:text-3xl font-black text-white text-crisp">00</div>
+              <div class="text-[11px] font-bold text-amber-200 text-crisp">ደቂቃዎች</div>
+            </div>
+            <div class="sheer-box cd-glow rounded-2xl p-3">
+              <div id="cdSecs" class="text-2xl sm:text-3xl font-black text-white text-crisp">00</div>
+              <div class="text-[11px] font-bold text-rose-200 text-crisp">ሰከንዶች</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-md mx-auto pt-3">
+            <button
+              type="button"
+              onclick="goToMinzeGroup('groomsmen')"
+              class="sheer-btn py-5 px-6 rounded-3xl text-xl font-black text-white text-crisp flex items-center justify-center gap-3"
+            >
+              <span>🥂</span>
+              <span>ሚንዜዎች</span>
+            </button>
+
+            <button
+              type="button"
+              onclick="openCoupleSection()"
+              class="sheer-btn py-5 px-6 rounded-3xl text-xl font-black text-white text-crisp flex items-center justify-center gap-3"
+            >
+              <span>🔒</span>
+              <span>የሙሽሮች ክፍል</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function goToMinzeGroup(gender) {
+      selectedGender = gender;
+      currentView = 'minze_group';
+      render();
+    }
+
+    function renderMinzeGroupView() {
+      const list = selectedGender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const isMale = selectedGender === 'groomsmen';
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="currentView='home'; render();" class="sheer-btn px-4 py-2 rounded-full text-sm font-bold text-crisp">
+              ← ዋና ገጽ
+            </button>
+            <span class="sheer-box px-4 py-1.5 rounded-full text-sm font-black text-amber-200 text-crisp">
+              ${isMale ? 'የወንድ ሚንዜዎች (6)' : 'የሴት ሚንዜዎች (6)'}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="goToMinzeGroup('groomsmen')"
+              class="py-3 rounded-2xl font-black text-sm text-crisp transition ${isMale ? 'bg-rose-600/75 border-2 border-amber-300' : 'sheer-btn'}"
+            >
+              🤵 የወንድ ሚንዜዎች (6)
+            </button>
+            <button
+              type="button"
+              onclick="goToMinzeGroup('bridesmaids')"
+              class="py-3 rounded-2xl font-black text-sm text-crisp transition ${!isMale ? 'bg-pink-600/75 border-2 border-amber-300' : 'sheer-btn'}"
+            >
+              👰 የሴት ሚንዜዎች (6)
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-1">
+            ${list.map((m) => `
+              <button
+                type="button"
+                onclick="openMinzePersonal('${selectedGender}', '${m.id}')"
+                class="sheer-btn rounded-3xl p-3 flex flex-col items-center text-center gap-2.5"
+              >
+                <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-amber-300/80 shadow-lg bg-black/30 flex items-center justify-center">
+                  ${
+                    m.photo
+                      ? `<img src="${m.photo}" alt="${escapeHtml(m.name)}" class="w-full h-full object-cover" />`
+                      : `<span class="text-3xl">${isMale ? '🤵' : '👰'}</span>`
+                  }
+                </div>
+                <span class="font-black text-sm text-white text-crisp truncate w-full">${escapeHtml(m.name)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openMinzePersonal(gender, id) {
+      selectedGender = gender;
+      selectedMemberId = id;
+      currentView = 'minze_personal';
+      render();
+    }
+
+    function renderMinzePersonalView() {
+      const list = selectedGender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const member = list.find((item) => item.id === selectedMemberId) || list[0];
+      const isMale = selectedGender === 'groomsmen';
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="currentView='minze_group'; render();" class="sheer-btn px-4 py-2 rounded-full text-sm font-bold text-crisp">
+              ← ተመለስ
+            </button>
+            <span class="sheer-box px-3.5 py-1 rounded-full text-xs font-bold text-amber-200 text-crisp">
+              የግል ገጽ
+            </span>
+          </div>
+
+          <div class="sheer-box rounded-3xl p-5 text-center space-y-3">
+            <label class="cursor-pointer inline-block mx-auto">
+              <div class="w-28 h-28 rounded-full overflow-hidden border-2 border-amber-300 shadow-xl bg-black/35 flex items-center justify-center mx-auto">
+                ${
+                  member.photo
+                    ? `<img src="${member.photo}" alt="${escapeHtml(member.name)}" class="w-full h-full object-cover" />`
+                    : `<span class="text-4xl">${isMale ? '🤵' : '👰'}</span>`
+                }
+              </div>
+              <span class="mt-2 inline-block sheer-btn px-4 py-1.5 rounded-full text-xs font-bold text-amber-200 text-crisp">
+                📷 የራስዎን ፎቶ ያስገቡ / ይቀይሩ
+              </span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleMemberPhotoUpload(event, '${selectedGender}', '${member.id}')" />
+            </label>
+
+            <h2 class="text-2xl font-black text-white text-crisp">${escapeHtml(member.name)}</h2>
+          </div>
+
+          <div class="sheer-box rounded-3xl p-4 space-y-2">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">💌 ከሙሽሮቹ የደረሰ መልዕክት</h3>
+            ${
+              member.adminNote
+                ? `<p class="text-sm font-semibold text-white text-crisp leading-relaxed whitespace-pre-line">${escapeHtml(member.adminNote)}</p>`
+                : `<p class="text-xs text-white/80 text-crisp">አሁን የደረሰ አዲስ መልዕክት የለም።</p>`
+            }
+            ${
+              member.alarmTime
+                ? `<p class="text-xs font-bold text-rose-300 text-crisp">⏰ ሰዓት: ${escapeHtml(member.alarmTime.replace('T', ' '))}</p>`
+                : ''
+            }
+          </div>
+
+          <div class="sheer-box rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-black text-rose-300 text-crisp">✉️ ለሙሽሮች መልዕክት ይላኩ</h3>
+            <textarea
+              id="msgToCoupleInput"
+              rows="3"
+              placeholder="መልዕክትዎን እዚህ ይጻፉ..."
+              class="w-full rounded-2xl p-3 text-sm text-white placeholder-white/60 bg-black/35 border border-white/25 focus:outline-none focus:border-amber-300"
+            ></textarea>
+            <button
+              type="button"
+              onclick="sendMessageToCouple('${selectedGender}', '${member.id}')"
+              class="w-full py-3 rounded-2xl bg-rose-600/80 hover:bg-rose-600 border border-amber-300/60 font-black text-sm text-white text-crisp"
+            >
+              መልዕክት ላክ
+            </button>
+            <p id="msgSentFeedback" class="text-xs font-bold text-emerald-300 text-crisp"></p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleMemberPhotoUpload(event, gender, id) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 450, 0.72);
+      const list = gender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const target = list.find((m) => m.id === id);
+      if (target) {
+        target.photo = compressed;
+        render();
+        await saveState();
+      }
+    }
+
+    async function sendMessageToCouple(gender, id) {
+      const input = document.getElementById('msgToCoupleInput');
+      const feedback = document.getElementById('msgSentFeedback');
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) {
+        feedback.textContent = 'እባክዎ መጀመሪያ መልዕክት ይጻፉ።';
+        return;
+      }
+      const list = gender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const member = list.find((m) => m.id === id);
+      state.incomingMessages.unshift({
+        id: 'msg_' + Date.now(),
+        senderName: member ? member.name : 'ሚንዜ',
+        senderPhoto: member ? member.photo : '',
+        genderLabel: gender === 'groomsmen' ? 'የወንድ ሚንዜ' : 'የሴት ሚንዜ',
+        text,
+        time: new Date().toLocaleString()
+      });
+      input.value = '';
+      feedback.textContent = '✓ መልዕክቱ በቀጥታ ወደ ሙሽሮች ስልክ ተልኳል!';
+      await saveState();
+    }
+
+    function openCoupleSection() {
+      if (isCoupleUnlocked) {
+        currentView = 'couple_dashboard';
+        render();
+        return;
+      }
+      enteredPin = '';
+      updatePinDots();
+      document.getElementById('pinError').textContent = '';
+      const modal = document.getElementById('pinModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePinModal() {
+      enteredPin = '';
+      const modal = document.getElementById('pinModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 6) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 6) {
+        if (enteredPin === state.pin) {
+          isCoupleUnlocked = true;
+          closePinModal();
+          currentView = 'couple_dashboard';
+          render();
+        } else {
+          document.getElementById('pinError').textContent = 'የተሳሳተ PIN ነው፤ እንደገና ይሞክሩ።';
+          enteredPin = '';
+          setTimeout(updatePinDots, 180);
+        }
+      }
+    }
+
+    function backspacePin() {
+      enteredPin = enteredPin.slice(0, -1);
+      document.getElementById('pinError').textContent = '';
+      updatePinDots();
+    }
+
+    function clearPin() {
+      enteredPin = '';
+      document.getElementById('pinError').textContent = '';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      const dots = document.querySelectorAll('#pinDots span');
+      dots.forEach((dot, idx) => {
+        if (idx < enteredPin.length) {
+          dot.classList.add('bg-amber-300', 'border-amber-300');
+          dot.classList.remove('bg-transparent');
+        } else {
+          dot.classList.remove('bg-amber-300', 'border-amber-300');
+          dot.classList.add('bg-transparent');
+        }
+      });
+    }
+
+    function renderCoupleDashboardView() {
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="currentView='home'; render();" class="sheer-btn px-4 py-2 rounded-full text-sm font-bold text-crisp">
+              ← ዋና ገጽ
+            </button>
+            <button type="button" onclick="lockCoupleSection()" class="sheer-btn px-3.5 py-1.5 rounded-full text-xs font-bold text-rose-300 text-crisp">
+              🔒 ቆልፍ
+            </button>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" onclick="coupleTab='tasks'; render();" class="py-2.5 px-1 rounded-2xl text-xs font-black text-crisp ${coupleTab === 'tasks' ? 'bg-rose-600/80 border border-amber-300' : 'sheer-btn'}">
+              📋 ሥራ/አላርም
+            </button>
+            <button type="button" onclick="coupleTab='minze'; render();" class="py-2.5 px-1 rounded-2xl text-xs font-black text-crisp ${coupleTab === 'minze' ? 'bg-rose-600/80 border border-amber-300' : 'sheer-btn'}">
+              👥 ሚንዜዎች
+            </button>
+            <button type="button" onclick="coupleTab='inbox'; render();" class="py-2.5 px-1 rounded-2xl text-xs font-black text-crisp ${coupleTab === 'inbox' ? 'bg-rose-600/80 border border-amber-300' : 'sheer-btn'}">
+              📩 ደረሱ (${state.incomingMessages.length})
+            </button>
+            <button type="button" onclick="coupleTab='settings'; render();" class="py-2.5 px-1 rounded-2xl text-xs font-black text-crisp ${coupleTab === 'settings' ? 'bg-rose-600/80 border border-amber-300' : 'sheer-btn'}">
+              ⚙️ ፎቶ/PIN
+            </button>
+          </div>
+
+          ${
+            coupleTab === 'tasks'
+              ? renderCoupleTasksTab()
+              : coupleTab === 'minze'
+              ? renderCoupleMinzeTab()
+              : coupleTab === 'inbox'
+              ? renderCoupleInboxTab()
+              : renderCoupleSettingsTab()
+          }
+        </div>
+      `;
+    }
+
+    function lockCoupleSection() {
+      isCoupleUnlocked = false;
+      currentView = 'home';
+      render();
+    }
+
+    function renderCoupleTasksTab() {
+      return `
+        <div class="space-y-4">
+          <div class="sheer-box rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">⏰ አዲስ የሙሽሮች ሥራ እና አላርም ያስገቡ</h3>
+            <input
+              id="newTaskTitle"
+              type="text"
+              placeholder="የሥራው ስም (ለምሳሌ፡ ቀለበት ማረጋገጥ)..."
+              class="w-full rounded-2xl px-3.5 py-2.5 text-sm text-white placeholder-white/60 bg-black/35 border border-white/25 focus:outline-none focus:border-amber-300"
+            />
+            <input
+              id="newTaskTime"
+              type="datetime-local"
+              class="w-full rounded-2xl px-3.5 py-2.5 text-sm text-white bg-black/35 border border-white/25 focus:outline-none focus:border-amber-300"
+            />
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" onclick="addCoupleTask()" class="py-2.5 rounded-2xl bg-rose-600/80 hover:bg-rose-600 border border-amber-300/60 font-black text-xs text-white text-crisp">
+                + ጨምር
+              </button>
+              <button type="button" onclick="triggerAlarmAlert('የሙከራ አላርም ድምጽ!')" class="sheer-btn py-2.5 rounded-2xl font-black text-xs text-amber-200 text-crisp">
+                🔊 አላርም ሞክር
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            ${
+              state.coupleTasks.length === 0
+                ? `<div class="sheer-box rounded-2xl p-4 text-center text-xs text-white/80 text-crisp">ምንም የተመዘገበ ሥራ የለም።</div>`
+                : state.coupleTasks.map((t) => `
+                    <div class="sheer-box rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                      <div class="space-y-0.5">
+                        <p class="text-sm font-bold text-white text-crisp">${escapeHtml(t.title)}</p>
+                        <p class="text-xs text-amber-200 text-crisp">${t.time ? escapeHtml(t.time.replace('T', ' ')) : 'ሰዓት አልተመረጠም'}</p>
+                      </div>
+                      <button type="button" onclick="deleteCoupleTask('${t.id}')" class="px-3 py-1.5 rounded-xl bg-black/40 text-xs font-bold text-rose-300">
+                        ሰርዝ
+                      </button>
+                    </div>
+                  `).join('')
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    async function addCoupleTask() {
+      const titleEl = document.getElementById('newTaskTitle');
+      const timeEl = document.getElementById('newTaskTime');
+      const title = titleEl ? titleEl.value.trim() : '';
+      const time = timeEl ? timeEl.value : '';
+      if (!title) return;
+      state.coupleTasks.unshift({
+        id: 'task_' + Date.now(),
+        title,
+        time
+      });
+      render();
+      await saveState();
+    }
+
+    async function deleteCoupleTask(id) {
+      state.coupleTasks = state.coupleTasks.filter((t) => t.id !== id);
+      render();
+      await saveState();
+    }
+
+    function renderCoupleMinzeTab() {
+      const list = coupleMemberGender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const isMale = coupleMemberGender === 'groomsmen';
+
+      return `
+        <div class="space-y-4">
+          <div class="sheer-box rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">📢 በአንድ ክሊክ የቡድን መልዕክት ላክ</h3>
+            <textarea
+              id="broadcastMsgInput"
+              rows="2"
+              placeholder="ለቡድኑ የሚተላለፍ መልዕክት ይጻፉ..."
+              class="w-full rounded-2xl p-3 text-sm text-white placeholder-white/60 bg-black/35 border border-white/25 focus:outline-none focus:border-amber-300"
+            ></textarea>
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="sendGroupBroadcast('groomsmen')" class="py-2 px-2 rounded-xl bg-rose-600/80 border border-white/30 text-[11px] font-black text-white text-crisp">
+                🤵 ለ6 ወንድ ሚንዜ
+              </button>
+              <button type="button" onclick="sendGroupBroadcast('bridesmaids')" class="py-2 px-2 rounded-xl bg-pink-600/80 border border-white/30 text-[11px] font-black text-white text-crisp">
+                👰 ለ6 ሴት ሚንዜ
+              </button>
+              <button type="button" onclick="sendGroupBroadcast('all')" class="py-2 px-2 rounded-xl bg-amber-600/80 border border-white/30 text-[11px] font-black text-white text-crisp">
+                👥 ለሁሉም (12)
+              </button>
+            </div>
+            <p id="broadcastStatus" class="text-xs font-bold text-emerald-300 text-crisp"></p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="coupleMemberGender='groomsmen'; render();" class="py-2.5 rounded-2xl text-xs font-black text-crisp ${isMale ? 'bg-rose-600/80 border border-amber-300' : 'sheer-btn'}">
+              🤵 የወንድ ሚንዜዎች (6)
+            </button>
+            <button type="button" onclick="coupleMemberGender='bridesmaids'; render();" class="py-2.5 rounded-2xl text-xs font-black text-crisp ${!isMale ? 'bg-pink-600/80 border border-amber-300' : 'sheer-btn'}">
+              👰 የሴት ሚንዜዎች (6)
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${list.map((m) => `
+              <div class="sheer-box rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-full overflow-hidden border border-amber-300 bg-black/35 flex items-center justify-center shrink-0">
+                    ${m.photo ? `<img src="${m.photo}" class="w-full h-full object-cover" />` : `<span>${isMale ? '🤵' : '👰'}</span>`}
+                  </div>
+                  <input
+                    type="text"
+                    value="${escapeHtml(m.name)}"
+                    onchange="updateMemberName('${coupleMemberGender}', '${m.id}', this.value)"
+                    class="flex-1 rounded-xl px-3 py-2 text-sm font-bold text-white bg-black/35 border border-white/25"
+                  />
+                </div>
+                <textarea
+                  id="note_${m.id}"
+                  rows="2"
+                  placeholder="ለ${escapeHtml(m.name)} የግል መልዕክት..."
+                  class="w-full rounded-xl p-2.5 text-xs text-white placeholder-white/60 bg-black/35 border border-white/25"
+                >${escapeHtml(m.adminNote || '')}</textarea>
+                <div class="flex items-center justify-between gap-2">
+                  <input
+                    id="alarm_${m.id}"
+                    type="datetime-local"
+                    value="${escapeHtml(m.alarmTime || '')}"
+                    class="rounded-xl px-2.5 py-1.5 text-xs text-white bg-black/35 border border-white/25"
+                  />
+                  <button
+                    type="button"
+                    onclick="saveMemberDirectMessage('${coupleMemberGender}', '${m.id}')"
+                    class="px-4 py-1.5 rounded-xl bg-rose-600/80 border border-amber-300/60 text-xs font-black text-white text-crisp"
+                  >
+                    ✉️ መልዕክት ላክ
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function updateMemberName(gender, id, newName) {
+      const list = gender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const member = list.find((m) => m.id === id);
+      if (member && newName.trim()) {
+        member.name = newName.trim();
+        await saveState();
+      }
+    }
+
+    async function saveMemberDirectMessage(gender, id) {
+      const list = gender === 'groomsmen' ? state.groomsmen : state.bridesmaids;
+      const member = list.find((m) => m.id === id);
+      const noteEl = document.getElementById('note_' + id);
+      const alarmEl = document.getElementById('alarm_' + id);
+      if (!member || !noteEl) return;
+      member.adminNote = noteEl.value.trim();
+      member.alarmTime = alarmEl ? alarmEl.value : '';
+      await saveState();
+      alert(`✓ መልዕክቱ በቀጥታ ለ${member.name} ስልክ ተልኳል።`);
+    }
+
+    async function sendGroupBroadcast(targetGroup) {
+      const input = document.getElementById('broadcastMsgInput');
+      const status = document.getElementById('broadcastStatus');
+      if (!input) return;
+      const msg = input.value.trim();
+      if (!msg) {
+        status.textContent = 'እባክዎ መጀመሪያ የቡድን መልዕክት ይጻፉ።';
+        return;
+      }
+
+      if (targetGroup === 'groomsmen' || targetGroup === 'all') {
+        state.groomsmen.forEach((m) => {
+          m.adminNote = msg;
+        });
+      }
+      if (targetGroup === 'bridesmaids' || targetGroup === 'all') {
+        state.bridesmaids.forEach((m) => {
+          m.adminNote = msg;
+        });
+      }
+      input.value = '';
+      const label =
+        targetGroup === 'groomsmen'
+          ? 'ለ6ቱ የወንድ ሚንዜዎች'
+          : targetGroup === 'bridesmaids'
+          ? 'ለ6ቱ የሴት ሚንዜዎች'
+          : 'ለሁሉም 12 ሚንዜዎች';
+      status.textContent = `✓ መልዕክቱ በቀጥታ ${label} ስልክ ተልኳል!`;
+      await saveState();
+      render();
+    }
+
+    function renderCoupleInboxTab() {
+      return `
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">📩 ከሚንዜዎች የደረሱ መልዕክቶች</h3>
+            ${
+              state.incomingMessages.length > 0
+                ? `<button type="button" onclick="clearInbox()" class="sheer-btn px-3 py-1 rounded-xl text-xs font-bold text-rose-300">ሁሉንም አጽዳ</button>`
+                : ''
+            }
+          </div>
+
+          ${
+            state.incomingMessages.length === 0
+              ? `<div class="sheer-box rounded-2xl p-5 text-center text-xs text-white/80 text-crisp">እስካሁን የደረሰ መልዕክት የለም።</div>`
+              : state.incomingMessages.map((m) => `
+                  <div class="sheer-box rounded-2xl p-4 space-y-2">
+                    <div class="flex items-center gap-3">
+                      <div class="w-10 h-10 rounded-full overflow-hidden border border-amber-300 bg-black/40 flex items-center justify-center shrink-0">
+                        ${m.senderPhoto ? `<img src="${m.senderPhoto}" class="w-full h-full object-cover" />` : `<span>💌</span>`}
+                      </div>
+                      <div>
+                        <p class="text-sm font-black text-white text-crisp">${escapeHtml(m.senderName)}</p>
+                        <p class="text-[11px] text-amber-200 text-crisp">${escapeHtml(m.genderLabel)} • ${escapeHtml(m.time)}</p>
+                      </div>
+                    </div>
+                    <p class="text-sm text-white text-crisp whitespace-pre-line pt-1">${escapeHtml(m.text)}</p>
+                  </div>
+                `).join('')
+          }
+        </div>
+      `;
+    }
+
+    async function clearInbox() {
+      state.incomingMessages = [];
+      render();
+      await saveState();
+    }
+
+    function renderCoupleSettingsTab() {
+      return `
+        <div class="space-y-4">
+          <div class="sheer-box rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">📷 የሙሽሮች የጀርባ ፎቶ</h3>
+            <label class="cursor-pointer sheer-btn py-3 px-4 rounded-2xl text-xs font-black text-white text-crisp flex items-center justify-center gap-2">
+              <span>📷 የጀርባ ፎቶ ይምረጡ / ይቀይሩ</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleCouplePhotoUpload(event)" />
+            </label>
+            ${
+              state.couplePhoto
+                ? `<button type="button" onclick="removeCouplePhoto()" class="w-full py-2 rounded-xl bg-black/40 text-xs font-bold text-rose-300">ፎቶ አጥፋ</button>`
+                : ''
+            }
+          </div>
+
+          <div class="sheer-box rounded-3xl p-4 space-y-3">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">🔑 ባለ 6-አሃዝ PIN ቀይር</h3>
+            <input
+              id="newPinInput"
+              type="password"
+              maxlength="6"
+              inputmode="numeric"
+              placeholder="አዲስ 6 አሃዝ PIN..."
+              class="w-full rounded-2xl px-3.5 py-2.5 text-sm text-white bg-black/35 border border-white/25"
+            />
+            <button type="button" onclick="saveNewPin()" class="w-full py-2.5 rounded-2xl bg-rose-600/80 border border-amber-300/60 text-xs font-black text-white text-crisp">
+              PIN አስቀምጥ
+            </button>
+            <p id="pinSaveMsg" class="text-xs font-bold text-emerald-300 text-crisp"></p>
+          </div>
+
+          <div class="sheer-box rounded-3xl p-4 space-y-2.5">
+            <h3 class="text-sm font-black text-amber-300 text-crisp">📞 Contact Us መረጃ ያስተካክሉ</h3>
+            <input
+              id="devNameInput"
+              type="text"
+              value="${escapeHtml(state.developer.name)}"
+              placeholder="ስም..."
+              class="w-full rounded-xl px-3 py-2 text-xs text-white bg-black/35 border border-white/25"
+            />
+            <input
+              id="devEmailInput"
+              type="email"
+              value="${escapeHtml(state.developer.email)}"
+              placeholder="ኢሜይል..."
+              class="w-full rounded-xl px-3 py-2 text-xs text-white bg-black/35 border border-white/25"
+            />
+            <input
+              id="devPhoneInput"
+              type="tel"
+              value="${escapeHtml(state.developer.phone)}"
+              placeholder="ስልክ ቁጥር..."
+              class="w-full rounded-xl px-3 py-2 text-xs text-white bg-black/35 border border-white/25"
+            />
+            <button type="button" onclick="saveDeveloperInfo()" class="w-full py-2.5 rounded-2xl bg-rose-600/80 border border-amber-300/60 text-xs font-black text-white text-crisp">
+              መረጃ አስቀምጥ
+            </button>
+            <p id="devSaveMsg" class="text-xs font-bold text-emerald-300 text-crisp"></p>
+          </div>
+        </div>
+      `;
+    }
+
+    async function handleCouplePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 960, 0.78);
+      state.couplePhoto = compressed;
+      applyBackgroundAndFooter();
+      await saveState();
+      alert('✓ የሙሽሮች የጀርባ ፎቶ ተቀይሯል፤ ሁሉም ጋር ይታያል።');
+    }
+
+    async function removeCouplePhoto() {
+      state.couplePhoto = '';
+      applyBackgroundAndFooter();
+      render();
+      await saveState();
+    }
+
+    async function saveNewPin() {
+      const input = document.getElementById('newPinInput');
+      const msg = document.getElementById('pinSaveMsg');
+      if (!input) return;
+      const val = input.value.trim();
+      if (!/^\d{6}$/.test(val)) {
+        msg.textContent = 'እባክዎ በትክክል 6 አሃዝ ቁጥሮች ብቻ ያስገቡ።';
+        return;
+      }
+      state.pin = val;
+      input.value = '';
+      msg.textContent = '✓ አዲሱ PIN በተሳካ ሁኔታ ተቀምጧል።';
+      await saveState();
+    }
+
+    async function saveDeveloperInfo() {
+      const name = (document.getElementById('devNameInput')?.value || '').trim();
+      const email = (document.getElementById('devEmailInput')?.value || '').trim();
+      const phone = (document.getElementById('devPhoneInput')?.value || '').trim();
+      state.developer = {
+        name: name || 'Tamirat Sisay',
+        email: email || 'tamiratsisay@example.com',
+        phone: phone || '+251 900 000 000'
+      };
+      applyBackgroundAndFooter();
+      const msg = document.getElementById('devSaveMsg');
+      if (msg) msg.textContent = '✓ Contact Us መረጃ ተቀምጧል።';
+      await saveState();
+    }
+
+    function updateCountdown() {
+      const daysEl = document.getElementById('cdDays');
+      const hoursEl = document.getElementById('cdHours');
+      const minsEl = document.getElementById('cdMins');
+      const secsEl = document.getElementById('cdSecs');
+      if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
+      const now = Date.now();
+      const diff = Math.max(0, state.targetTimestamp - now);
+      const totalSeconds = Math.floor(diff / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+
+      daysEl.textContent = String(days).padStart(2, '0');
+      hoursEl.textContent = String(hours).padStart(2, '0');
+      minsEl.textContent = String(mins).padStart(2, '0');
+      secsEl.textContent = String(secs).padStart(2, '0');
+    }
+
+    function playAlarmTone() {
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.65);
+      } catch (e) {}
+    }
+
+    function triggerAlarmAlert(text) {
+      const banner = document.getElementById('alarmBanner');
+      const label = document.getElementById('alarmText');
+      if (banner && label) {
+        label.textContent = text;
+        banner.classList.remove('hidden');
+      }
+      playAlarmTone();
+    }
+
+    function dismissAlarm() {
+      document.getElementById('alarmBanner')?.classList.add('hidden');
+    }
+
+    function checkScheduledAlarms() {
+      const now = Date.now();
+      let changed = false;
+      state.coupleTasks.forEach((task) => {
+        if (!task.time) return;
+        const t = new Date(task.time).getTime();
+        const key = 'task_' + task.id;
+        if (!isNaN(t) && now >= t && !state.triggeredAlarms.includes(key)) {
+          state.triggeredAlarms.push(key);
+          changed = true;
+          triggerAlarmAlert(`የሙሽሮች ማስታወሻ፡ ${task.title}`);
+        }
+      });
+
+      [...state.groomsmen, ...state.bridesmaids].forEach((m) => {
+        if (!m.alarmTime) return;
+        const t = new Date(m.alarmTime).getTime();
+        const key = 'member_' + m.id + '_' + m.alarmTime;
+        if (!isNaN(t) && now >= t && !state.triggeredAlarms.includes(key)) {
+          state.triggeredAlarms.push(key);
+          changed = true;
+          triggerAlarmAlert(`ለ${m.name} የሰዓት ማስታወሻ፡ ${m.adminNote || 'ዝግጅት'}`);
+        }
+      });
+
+      if (changed) {
+        saveState();
+      }
+    }
+
+    initFloatingDecor();
+    render();
+    syncFromCloud(false);
+
+    setInterval(() => {
+      updateCountdown();
+      checkScheduledAlarms();
+    }, 1000);
+
+    setInterval(() => {
+      syncFromCloud(true);
+    }, 6000);
+  </script>
+</body>
+</html>
