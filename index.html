@@ -4,10 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ff1e56" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Tame & Meri Wedding" />
   <title>Tame &amp; Meri Wedding</title>
+  <script id="pwaManifestLink" rel="manifest"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
   <style>
@@ -163,9 +165,16 @@
   <div id="floatingLayer"></div>
 
   <div id="appShell" class="max-w-xl mx-auto px-4 py-6 flex flex-col min-h-screen justify-between">
-    <!-- Subtle Cloud Sync Indicator -->
-    <div class="flex justify-end mb-2">
-      <span id="cloudStatusBadge" class="sheer-box px-3 py-1 rounded-full text-[11px] font-bold text-emerald-300 text-crisp">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <button
+        id="installAppBtn"
+        type="button"
+        onclick="triggerInstallPrompt()"
+        class="hidden sheer-btn px-3.5 py-1 rounded-full text-[11px] font-black text-amber-300 text-crisp"
+      >
+        ⬇️ Install App
+      </button>
+      <span id="cloudStatusBadge" class="ml-auto sheer-box px-3 py-1 rounded-full text-[11px] font-bold text-emerald-300 text-crisp">
         🟢 በቀጥታ ተገናኝቷል
       </span>
     </div>
@@ -251,6 +260,125 @@
   </div>
 
   <script>
+    function makeAppIconDataUrl(size = 512) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, '#ff1e56');
+      grad.addColorStop(0.55, '#b5179e');
+      grad.addColorStop(1, '#240b36');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, size, size, size * 0.22);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 215, 0, 0.85)';
+      ctx.lineWidth = size * 0.03;
+      ctx.beginPath();
+      ctx.roundRect(size * 0.05, size * 0.05, size * 0.9, size * 0.9, size * 0.18);
+      ctx.stroke();
+
+      ctx.font = `${Math.round(size * 0.34)}px serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('💍', size * 0.5, size * 0.46);
+
+      ctx.font = `900 ${Math.round(size * 0.11)}px sans-serif`;
+      ctx.fillStyle = '#ffd700';
+      ctx.fillText('T & M', size * 0.5, size * 0.78);
+      return c.toDataURL('image/png');
+    }
+
+    function setupStandalonePwa() {
+      const iconUrl = makeAppIconDataUrl(512);
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconUrl;
+      document.head.appendChild(appleIcon);
+
+      const baseScope = window.location.pathname.endsWith('/')
+        ? window.location.pathname
+        : window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/') + 1);
+
+      const manifestObj = {
+        id: baseScope,
+        name: 'Tame & Meri Wedding',
+        short_name: 'Tame & Meri',
+        start_url: baseScope,
+        scope: baseScope,
+        display: 'standalone',
+        display_override: ['standalone', 'window-controls-overlay'],
+        orientation: 'portrait',
+        background_color: '#120814',
+        theme_color: '#ff1e56',
+        icons: [
+          {
+            src: iconUrl,
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const linkEl = document.getElementById('pwaManifestLink');
+      if (linkEl) {
+        linkEl.rel = 'manifest';
+        linkEl.href = manifestUrl;
+      }
+
+      if ('serviceWorker' in navigator) {
+        const swCode = `
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl, { scope: baseScope }).catch(() => {});
+      }
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    async function triggerInstallPrompt() {
+      if (!deferredInstallPrompt) {
+        alert('በ Chrome ሶስት ነጥቦች (⋮) → "Install app" ወይም "Add to Home screen" ይጫኑ።');
+        return;
+      }
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    window.addEventListener('appinstalled', () => {
+      const btn = document.getElementById('installAppBtn');
+      if (btn) btn.classList.add('hidden');
+    });
+
+    setupStandalonePwa();
+
     const STORAGE_KEY = 'tame_meri_wedding_cloud_v1';
     const CLOUD_URLS = [
       'https://tame-and-merry-weeding-default-rtdb.firebaseio.com/weddingData.json',
@@ -317,7 +445,7 @@
       const badge = document.getElementById('cloudStatusBadge');
       if (!badge) return;
       badge.textContent = text;
-      badge.className = `sheer-box px-3 py-1 rounded-full text-[11px] font-bold text-crisp ${isOk ? 'text-emerald-300' : 'text-amber-300'}`;
+      badge.className = `ml-auto sheer-box px-3 py-1 rounded-full text-[11px] font-bold text-crisp ${isOk ? 'text-emerald-300' : 'text-amber-300'}`;
     }
 
     async function syncFromCloud(silent = true) {
